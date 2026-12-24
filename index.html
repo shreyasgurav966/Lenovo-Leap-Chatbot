@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnMate - AI Learning Assistant</title>
+<style>
+:root{--navy:#192b4d;--blue:#3267d6;--pale:#f3f6fc;--ink:#1d2940;--muted:#68758b}
+*{box-sizing:border-box}body{margin:0;background:#eef2f8;font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(110deg,#192b4d,#315bb2);color:white;padding:22px max(20px,calc((100% - 1000px)/2))}
+header h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:#dbe6ff}
+main{max-width:1000px;margin:26px auto;padding:0 16px;display:grid;grid-template-columns:280px 1fr;gap:18px}
+.card{background:white;border-radius:16px;box-shadow:0 5px 22px #263b6012;padding:20px}
+h2{font-size:18px;margin:0 0 14px}.tag{display:inline-block;background:#e8efff;color:#2856b5;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.side p{color:var(--muted);line-height:1.5;font-size:14px}.topic{display:block;width:100%;text-align:left;padding:11px;border:1px solid #e2e8f3;border-radius:10px;background:#fff;margin:8px 0;color:var(--ink);cursor:pointer}
+.topic:hover,.topic:focus{border-color:var(--blue);background:#f5f8ff}.chat{display:flex;flex-direction:column;min-height:560px}
+.messages{flex:1;min-height:370px;max-height:470px;overflow:auto;background:#f7f9fd;border-radius:12px;padding:14px}
+.msg{max-width:85%;padding:11px 13px;border-radius:13px;margin:8px 0;line-height:1.45;font-size:14px;white-space:pre-wrap}
+.bot{background:#e8efff;border-bottom-left-radius:4px}.user{background:#3267d6;color:white;margin-left:auto;border-bottom-right-radius:4px}
+.controls{display:flex;gap:8px;margin-top:12px}.controls input{flex:1;min-width:0;padding:13px;border:1px solid #d8dfeb;border-radius:10px;font-size:14px}
+button{cursor:pointer}.send{background:#3267d6;color:white;border:0;border-radius:10px;padding:0 18px;font-weight:bold}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{border:1px solid #dce4f2;background:white;border-radius:9px;padding:9px 12px;color:#315bb2}
+footer{text-align:center;color:#78849a;padding:18px;font-size:12px}
+@media(max-width:700px){main{grid-template-columns:1fr}.chat{min-height:520px}}
+</style></head>
+<body>
+<header><h1>LearnMate</h1><p>Personalized Learning Assistant · SDG 4: Quality Education</p></header>
+<main>
+<aside class="card side"><span class="tag">STUDENT SUPPORT</span><h2 style="margin-top:14px">Learning dashboard</h2>
+<p>Choose a topic to get a simple explanation, ask a question, or try a short knowledge check.</p>
+<button class="topic" onclick="askTopic('What is machine learning?')">Machine Learning</button>
+<button class="topic" onclick="askTopic('Explain neural networks.')">Neural Networks</button>
+<button class="topic" onclick="askTopic('What is natural language processing?')">Natural Language Processing</button>
+<button class="topic" onclick="askTopic('Give me a study plan.')">Study plan</button>
+<div class="actions"><button onclick="startQuiz()">Start mini quiz</button><button onclick="recommend()">Recommend a topic</button></div>
+<p><b>Learning goal:</b> make digital learning support easier to access and understand.</p></aside>
+<section class="card chat"><h2>Chat with LearnMate</h2><div id="messages" class="messages" aria-live="polite">
+<div class="msg bot">Hello! I'm LearnMate. Ask me about Machine Learning, Neural Networks, or NLP. You can also choose a topic on the left.</div></div>
+<div class="controls"><input id="question" placeholder="Type your learning question..." onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">Send</button></div>
+<div class="actions"><button onclick="askTopic('Explain this in simpler words.')">Simplify</button><button onclick="askTopic('Give me an example.')">Give an example</button><button onclick="clearChat()">Clear chat</button></div></section>
+</main><footer>LearnMate prototype · Offline educational demonstration · No personal data is collected</footer>
+<script>
+const answers = [
+[/machine learning|\\bml\\b/i,"Machine Learning is a branch of AI in which computers learn patterns from examples and use those patterns to make predictions or decisions. Example: an email system learning to identify spam."],
+[/neural network/i,"A neural network is a computing model inspired by connected brain cells. It uses layers of small processing units to learn patterns from data. Neural networks are used in image, speech, and language tasks."],
+[/natural language|\\bnlp\\b/i,"Natural Language Processing (NLP) helps computers work with human language. It is used for tasks such as translation, chatbots, text classification, and summarizing."],
+[/study plan|schedule/i,"A simple study plan: 1) Choose one topic. 2) Study for 20 minutes. 3) Write three key points. 4) Solve a few practice questions. 5) Review what was difficult. Adjust the plan to your available time."],
+[/simpler|simple words/i,"In simple words: AI helps computers perform tasks that normally need human-like intelligence. Machine Learning lets a computer learn from examples instead of following only fixed instructions."],
+[/example/i,"Example: a learning app can use quiz answers to identify which topic a student finds difficult, then suggest a beginner explanation and extra practice."]
+];
+function add(text,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=text;let m=document.getElementById('messages');m.appendChild(d);m.scrollTop=m.scrollHeight}
+function reply(q){let found=answers.find(x=>x[0].test(q));return found?found[1]:"I can help with introductory Machine Learning, Neural Networks, and NLP. Try asking: “What is machine learning?” or select a topic from the dashboard. For questions outside these topics, please check with your teacher or a trusted learning resource."}
+function send(){let el=document.getElementById('question'),q=el.value.trim();if(!q)return;add(q,'user');el.value='';add(reply(q),'bot')}
+function askTopic(q){add(q,'user');add(reply(q),'bot')}
+function clearChat(){document.getElementById('messages').innerHTML='<div class="msg bot">Chat cleared. What would you like to learn next?</div>'}
+function recommend(){add("Recommend a topic",'user');add("If you are new to AI, start with Machine Learning. Then study Neural Networks, followed by NLP. After each topic, explain the idea in your own words and try a short quiz.",'bot')}
+function startQuiz(){add("Start mini quiz",'user');add("Mini quiz: Which statement best describes Machine Learning?\\nA. Computers learn patterns from data\\nB. Computers only store files\\nC. Computers always need a human to type every answer\\n\\nType A, B, or C.",'bot');}
+document.getElementById('question').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+</script></body></html>
